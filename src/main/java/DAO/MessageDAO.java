@@ -23,6 +23,7 @@ public class MessageDAO {
             if(rs.next()){
                 int generatedId = rs.getInt(1);
                 return new Message(
+                    generatedId,                //new message_id from DB
                     message.getPosted_by(),
                     message.getMessage_text(),
                     message.getTime_posted_epoch()

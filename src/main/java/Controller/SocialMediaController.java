@@ -1,8 +1,9 @@
 package Controller;
 
 import Model.Account;
+import Model.Message;
 import Service.AccountService;
-
+import Service.MessageService;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 
@@ -20,9 +21,23 @@ public class SocialMediaController {
      */
     public Javalin startAPI() {
         Javalin app = Javalin.create();
+
+        //ACCOUNT
         // app.get("example-endpoint", this::exampleHandler);
         app.post("/register", this::handleRegister);
         app.post("/login", this::handleLogin);
+
+        //MESSAGES
+        app.post("/messages", this::createMessage);
+        app.get("/messages", this::getAllMessages);
+        app.get("/messages/{message_id}", this::getMessageById);
+
+
+        app.delete("/messages/{message_id}", this::deleteMessage);
+        app.patch("/messages/{message_id}", this::updateMessage);
+        app.get("/accounts/{account_id}/messages", this::getMessagesByAccountId);
+
+
 
         return app;
     }
@@ -36,6 +51,8 @@ public class SocialMediaController {
     // }
 
 
+
+    //ACCOUNT
     //handler for handleRegister
     private void handleRegister(Context context){
         Account account = context.bodyAsClass(Account.class);
@@ -67,4 +84,80 @@ public class SocialMediaController {
     }
 
 
+
+    ///MESSAGES
+
+    //CREATE MESSAGE
+    private void createMessage(Context context) {
+        MessageService service = new MessageService();
+        Message message = context.bodyAsClass(Message.class);
+        Message created = service.createMessage(message);
+
+        if (created != null) {
+            context.json(created);
+        } else {
+            context.status(400);
+        }
+    }
+
+    
+    //GET ALL MESAGES
+    private void getAllMessages(Context context) {
+        MessageService service = new MessageService();
+        context.json(service.getAllMessages());
+    }
+
+
+
+
+    ////GET MESSAGEBYID
+    private void getMessageById(Context context) {
+        int messageId = Integer.parseInt(context.pathParam("message_id"));
+        MessageService service = new MessageService();
+        Message result = service.getMessageById(messageId);
+    
+        if (result != null) {
+            context.json(result);
+        } else {
+            context.status(200); // return empty body
+        }
+    }
+
+
+
+    //DELETEMESSAGE
+    private void deleteMessage(Context context) {
+        int messageId = Integer.parseInt(context.pathParam("message_id"));
+        MessageService service = new MessageService();
+        Message deleted = service.deletMessageById(messageId);
+    
+        if (deleted != null) {
+            context.json(deleted);
+        } else {
+            context.status(200); // idempotent behavior: return empty
+        }
+    }
+
+
+    //UPDATE MESSAGE
+    private void updateMessage(Context context) {
+        int messageId = Integer.parseInt(context.pathParam("message_id"));
+        MessageService service = new MessageService();
+        Message incoming = context.bodyAsClass(Message.class);
+        Message updated = service.updateMessage(messageId, incoming.getMessage_text());
+    
+        if (updated != null) {
+            context.json(updated);
+        } else {
+            context.status(400);
+        }
+    }
+
+
+    //GET ALL MESSAGES BY ACCOUNT_ID
+    private void getMessagesByAccountId(Context context) {
+        int accountId = Integer.parseInt(context.pathParam("account_id"));
+        MessageService service = new MessageService();
+        context.json(service.getMessagesByAccountId(accountId));
+    }
 }

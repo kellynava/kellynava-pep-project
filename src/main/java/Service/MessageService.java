@@ -1,7 +1,6 @@
 package Service;
 
 import java.util.*;
-import DAO.AccountDAO;
 import DAO.MessageDAO;
 import Model.Message;
 
@@ -58,18 +57,18 @@ public class MessageService {
     }
 
     //Update message text by ID
-    public Message updateMessage(int message_id, String newMessage){
+    public Message updateMessage(int message_id, String message_text){
 
         //check if new Message is VALID
-        if(newMessage == null ||
-            newMessage.trim().isEmpty() ||
-            newMessage.length() > 255)
+        if(message_text == null ||
+            message_text.trim().isEmpty() ||
+            message_text.length() > 255)
         {
             return null;
         }
 
         //IF VALID -> update it using DAO
-        return messageDAO.updateMessageText(message_id, newMessage);
+        return messageDAO.updateMessageText(message_id, message_text);
     }
 
 
@@ -77,11 +76,6 @@ public class MessageService {
     public List<Message> getMessagesByAccountId(int account_id){
         return messageDAO.getMessagesByAccountId(account_id);
     }
-
-
-
-
-
 
 
 }

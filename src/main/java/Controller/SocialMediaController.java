@@ -27,16 +27,16 @@ public class SocialMediaController {
         app.post("/register", this::handleRegister);
         app.post("/login", this::handleLogin);
 
+
+
         //MESSAGES
         app.post("/messages", this::createMessage);
         app.get("/messages", this::getAllMessages);
         app.get("/messages/{message_id}", this::getMessageById);
 
-
         app.delete("/messages/{message_id}", this::deleteMessage);
         app.patch("/messages/{message_id}", this::updateMessage);
         app.get("/accounts/{account_id}/messages", this::getMessagesByAccountId);
-
 
 
         return app;
@@ -85,6 +85,7 @@ public class SocialMediaController {
 
 
 
+    
     ///MESSAGES
 
     //CREATE MESSAGE

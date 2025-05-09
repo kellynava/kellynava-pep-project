@@ -5,6 +5,10 @@ import Util.ConnectionUtil;
 import java.sql.*;
 
 
+//ERROR FORGOT TO PUT
+//Statement.RETURN_GENERATED_KEYS
+//Because I had to create an account_id that is AUTO_INCREMENTED *****
+
 
 public class AccountDAO {
     
@@ -15,7 +19,7 @@ public class AccountDAO {
         try{
             //only insert in those because account_id is a value auto_incremented
             String sql = "INSERT INTO account (username, password) VALUES (?,?)";
-            PreparedStatement ps = connection.prepareStatement(sql);
+            PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
 
             ps.setString(1, account.getUsername());
             ps.setString(2, account.getPassword());

@@ -23,12 +23,12 @@ public class MessageDAO {
             ps.setLong(3, message.getTime_posted_epoch());
 
             ps.executeUpdate(); //returns int how many lines were updated after INSERT
-            ResultSet rs = ps.getGeneratedKeys();
+            ResultSet rs = ps.getGeneratedKeys();  //ONLY DONE TO GENERATE IDs OF EVERY MESSAGE
 
             if(rs.next()){
-                int generatedId = rs.getInt(1);
+                int generatedId = rs.getInt(1);   //WHEN GENERATING ID'S (autoincrement)
                 return new Message(
-                    generatedId,                //new message_id from DB
+                    generatedId,                //new message_id from DB   -> every message needs its own uniqueID
                     message.getPosted_by(),
                     message.getMessage_text(),
                     message.getTime_posted_epoch()
@@ -125,20 +125,26 @@ public class MessageDAO {
 
 
 
-    //UPDATE newMessage by ID
-    public Message updateMessageText(int message_id , String newMessage){
+    //UPDATE message_text by ID
+    public Message updateMessageText(int message_id , String message_text){
         Connection connection = ConnectionUtil.getConnection();
 
-        String sql = "UPDATE message SET message_text = ? WHERE message_id = ?";
-        PreparedStatement ps = connection.prepareStatement(sql);
-        ps.setString(1, newMessage);
-        ps.setInt(2, message_id);
-        int rowsUpdatedps = ps.executeUpdate();
+        try{
+            String sql = "UPDATE message SET message_text = ? WHERE message_id = ?";
+            PreparedStatement ps = connection.prepareStatement(sql);
+            ps.setString(1, message_text);
+            ps.setInt(2, message_id);
+            int rowsUpdatedps = ps.executeUpdate();
+    
+            if(rowsUpdatedps > 0){
+                return getMessageById(message_id);
+            }
+    
+            return null;
 
-        if(rowsUpdatedps > 0){
-            return getMessageById(message_id);
+        }catch(SQLException e){
+            e.printStackTrace();
         }
-
         return null;
     }
 
